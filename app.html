@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frequency Pocket Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=spectrum4" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="brand-lockup">
+        <p class="brand">Frequency Pocket Tool</p>
+        <p class="tagline">Find models by frequency, range, location licenses, or manufacturer / band</p>
+        <p class="user-chip" id="user-chip" hidden></p>
+      </div>
+      <div class="header-meta">
+        <span id="catalog-count">—</span> band entries
+        <a class="switch-user" href="index.html?edit=1">Switch user</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="search-panel" aria-label="Search">
+        <div class="mode-toggle" role="tablist" aria-label="Search mode">
+          <button type="button" class="mode-btn is-active" data-mode="frequency" role="tab" aria-selected="true">
+            By frequency
+          </button>
+          <button type="button" class="mode-btn" data-mode="range" role="tab" aria-selected="false">
+            By low–high range
+          </button>
+          <button type="button" class="mode-btn" data-mode="location" role="tab" aria-selected="false">
+            By ZIP / city
+          </button>
+          <button type="button" class="mode-btn" data-mode="model" role="tab" aria-selected="false">
+            By manufacturer / model / band
+          </button>
+        </div>
+
+        <div id="active-location-bar" class="active-location-bar" hidden>
+          <span>Active location:</span>
+          <strong id="active-location-label"></strong>
+          <button type="button" class="btn-ghost btn-tiny" id="clear-location-btn">Clear location</button>
+        </div>
+
+        <form id="search-form" class="search-form" autocomplete="off">
+          <div class="field-row frequency-fields">
+            <label class="field">
+              <span class="field-label">Frequency</span>
+              <div class="input-with-unit">
+                <input
+                  id="freq-input"
+                  name="frequency"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="572.000"
+                  aria-describedby="freq-hint"
+                />
+                <span class="unit">MHz</span>
+              </div>
+            </label>
+            <label class="field field-narrow">
+              <span class="field-label">Type</span>
+              <select id="type-filter" name="type">
+                <option value="all">All types</option>
+                <option value="Two-Way Radio">Two-Way Radio</option>
+                <option value="Wireless Mic">Wireless Mic</option>
+                <option value="IEM">IEM</option>
+                <option value="IFB">IFB</option>
+                <option value="Instrument">Instrument</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="range-fields is-hidden">
+            <div class="field-row field-row-range">
+              <label class="field">
+                <span class="field-label">Low frequency</span>
+                <div class="input-with-unit">
+                  <input
+                    id="range-low-input"
+                    name="rangeLow"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="450.000"
+                  />
+                  <span class="unit">MHz</span>
+                </div>
+              </label>
+              <label class="field">
+                <span class="field-label">High frequency</span>
+                <div class="input-with-unit">
+                  <input
+                    id="range-high-input"
+                    name="rangeHigh"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="512.000"
+                  />
+                  <span class="unit">MHz</span>
+                </div>
+              </label>
+              <label class="field field-narrow">
+                <span class="field-label">Type</span>
+                <select id="type-filter-range" name="typeRange">
+                  <option value="all">All types</option>
+                  <option value="Two-Way Radio">Two-Way Radio</option>
+                  <option value="Wireless Mic">Wireless Mic</option>
+                  <option value="IEM">IEM</option>
+                  <option value="IFB">IFB</option>
+                  <option value="Instrument">Instrument</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">Match rule</span>
+              <select id="range-fit-select" name="rangeFit">
+                <option value="overlap">Works anywhere inside this range (overlaps)</option>
+                <option value="covers">Fully covers this entire low–high window</option>
+                <option value="inside">Unit’s band fits entirely inside this window</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="location-fields is-hidden">
+            <div class="field-row field-row-range">
+              <label class="field">
+                <span class="field-label">ZIP code</span>
+                <input
+                  id="zip-input"
+                  name="zip"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="37203"
+                  autocomplete="postal-code"
+                />
+              </label>
+              <label class="field">
+                <span class="field-label">Search radius</span>
+                <select id="radius-select" name="radius" aria-label="Search radius in miles">
+                  <option value="25" selected>25 miles</option>
+                  <option value="50">50 miles</option>
+                  <option value="75">75 miles</option>
+                  <option value="100">100 miles</option>
+                  <option value="150">150 miles</option>
+                  <option value="200">200 miles</option>
+                </select>
+              </label>
+              <label class="field field-narrow">
+                <span class="field-label">Service filter</span>
+                <select id="license-service-filter" name="licenseService">
+                  <option value="all">All services</option>
+                  <option value="Broadcast TV">Broadcast TV</option>
+                  <option value="Land Mobile">Land Mobile</option>
+                  <option value="Public Safety">Public Safety</option>
+                  <option value="BAS / Part 74">BAS / Part 74</option>
+                  <option value="Part 74 / Event">Part 74 / Event</option>
+                  <option value="Aviation">Aviation</option>
+                  <option value="Marine">Marine</option>
+                  <option value="Caution">Shared / caution</option>
+                </select>
+              </label>
+            </div>
+            <p class="location-or">or search by city &amp; state</p>
+            <div class="field-row field-row-range">
+              <label class="field">
+                <span class="field-label">State</span>
+                <select id="state-select" name="state">
+                  <option value="">Select state</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">City</span>
+                <input
+                  id="city-input"
+                  name="city"
+                  type="text"
+                  list="city-suggestions"
+                  placeholder="e.g. Nashville"
+                  autocomplete="address-level2"
+                />
+                <datalist id="city-suggestions"></datalist>
+              </label>
+              <div class="field field-narrow" aria-hidden="true"></div>
+            </div>
+            <p class="location-note" id="location-note">
+              ZIP search lists seeded licenses from metros within the selected radius of the ZIP centroid,
+              plus national protected bands. Official verification:
+              <a href="https://www.fcc.gov/wireless/systems-utilities/universal-licensing-system" target="_blank" rel="noopener noreferrer">FCC ULS</a>.
+            </p>
+          </div>
+
+          <div class="model-fields is-hidden">
+            <div class="field-row field-row-triple">
+              <label class="field">
+                <span class="field-label">Manufacturer</span>
+                <select id="manufacturer-select" name="manufacturer">
+                  <option value="">All manufacturers</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Model</span>
+                <select id="model-select" name="modelFamily" disabled>
+                  <option value="">Select manufacturer first</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Band nomenclature</span>
+                <select id="band-select" name="band" disabled>
+                  <option value="">Select model first</option>
+                </select>
+              </label>
+            </div>
+            <label class="field field-keyword">
+              <span class="field-label">Or quick keyword</span>
+              <input
+                id="model-input"
+                name="model"
+                type="search"
+                placeholder="e.g. ULX-D, G50, Lectrosonics"
+              />
+            </label>
+            <div id="unit-range-callout" class="unit-range-callout" hidden>
+              <div class="unit-range-label">Frequency range for this unit</div>
+              <div class="unit-range-value" id="unit-range-value"></div>
+              <div class="unit-range-meta" id="unit-range-meta"></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Find matches</button>
+            <button type="button" class="btn-ghost" id="clear-btn">Clear</button>
+            <p id="freq-hint" class="hint">Enter a center frequency to see which model bands cover it.</p>
+          </div>
+        </form>
+
+        <div class="spectrum-controls">
+          <label class="scan-toggle">
+            <input type="checkbox" id="show-scans-checkbox" />
+            <span>Show local frequency scans</span>
+          </label>
+          <select id="scan-select" class="scan-select" hidden aria-label="Local scan">
+            <option value="">Select scan</option>
+          </select>
+          <label class="scan-toggle">
+            <input type="checkbox" id="show-national-alloc-checkbox" checked />
+            <span>Show national allocations</span>
+          </label>
+          <label class="scan-toggle">
+            <input type="checkbox" id="show-licensed-transmit-checkbox" checked />
+            <span>Show licensed-transmit zones</span>
+          </label>
+          <div class="spectrum-zoom-controls" id="spectrum-toolbar-controls" role="group" aria-label="Spectrum zoom">
+            <button type="button" class="zoom-btn zoom-btn-lg" id="spectrum-zoom-out" data-spectrum-action="zoom-out" title="Zoom out">
+              <span aria-hidden="true">−</span><span class="zoom-btn-label">Out</span>
+            </button>
+            <button type="button" class="zoom-btn zoom-btn-lg" id="spectrum-zoom-in" data-spectrum-action="zoom-in" title="Zoom in">
+              <span aria-hidden="true">+</span><span class="zoom-btn-label">In</span>
+            </button>
+            <button type="button" class="zoom-btn zoom-reset" id="spectrum-zoom-reset" data-spectrum-action="zoom-reset" title="Reset zoom">Reset</button>
+            <button type="button" class="zoom-btn zoom-popout" id="spectrum-popout-btn" data-spectrum-action="popout" title="Open in its own window">Pop out</button>
+          </div>
+        </div>
+
+        <div id="spectrum-mount" class="spectrum-mount">
+          <div class="spectrum" id="spectrum" hidden>
+            <div class="spectrum-toolbar" id="spectrum-toolbar">
+              <div class="spectrum-toolbar-title">
+                <span>Spectrum context</span>
+                <span class="spectrum-toolbar-sub" id="spectrum-zoom-meta">Full view</span>
+              </div>
+              <div class="spectrum-head-right">
+                <span id="spectrum-range-label">470 – 700 MHz</span>
+              </div>
+            </div>
+            <div class="spectrum-stage" id="spectrum-stage">
+              <div class="spectrum-key" id="spectrum-key" aria-hidden="true">
+                <span class="spectrum-key-item"><i class="key-swatch key-models"></i>Equipment bands</span>
+                <span class="spectrum-key-item"><i class="key-swatch key-license"></i>Licenses to avoid</span>
+                <span class="spectrum-key-item"><i class="key-swatch key-alloc"></i>National allocations</span>
+                <span class="spectrum-key-item"><i class="key-swatch key-military"></i>Military bands</span>
+                <span class="spectrum-key-item"><i class="key-swatch key-marker"></i>Your frequency</span>
+              </div>
+              <div class="spectrum-rulers" id="spectrum-rulers">
+                <div class="military-band-ruler" id="military-band-ruler" aria-label="Military bands"></div>
+                <div class="tv-channel-ruler" id="tv-channel-ruler" aria-label="TV channel nomenclature"></div>
+              </div>
+              <div
+                class="spectrum-track"
+                id="spectrum-track"
+                role="img"
+                aria-label="Frequency spectrum overview. Drag to select a range to zoom. Scroll or double-click to zoom in."
+                tabindex="0"
+              >
+                <div class="spectrum-grid" id="spectrum-grid"></div>
+                <div class="licensed-transmit-layer" id="licensed-transmit-layer" hidden aria-hidden="true"></div>
+                <div class="national-alloc-layer" id="national-alloc-layer" hidden aria-hidden="true"></div>
+                <svg class="scan-waveform" id="scan-waveform" viewBox="0 0 1000 100" preserveAspectRatio="none" hidden aria-hidden="true"></svg>
+                <div class="spectrum-zone" id="spectrum-zone" hidden></div>
+                <div class="spectrum-bands" id="spectrum-bands"></div>
+                <div class="spectrum-marker" id="spectrum-marker" hidden>
+                  <span class="marker-line"></span>
+                  <span class="marker-label" id="marker-label"></span>
+                </div>
+                <div class="spectrum-marquee" id="spectrum-marquee" hidden></div>
+                <div class="spectrum-cursor-readout" id="spectrum-cursor-readout" hidden></div>
+              </div>
+              <div class="spectrum-axis" id="spectrum-axis">
+                <div class="spectrum-axis-ticks" id="spectrum-axis-ticks"></div>
+              </div>
+              <p class="spectrum-zoom-hint" id="spectrum-zoom-hint">
+                Drag across the plot to zoom into a range · scroll or use Zoom in / out · double-click to zoom at a point
+              </p>
+              <div id="licensed-transmit-legend" class="licensed-transmit-legend" hidden></div>
+              <div id="national-alloc-legend" class="national-alloc-legend" hidden></div>
+              <p id="scan-caption" class="scan-caption" hidden></p>
+            </div>
+          </div>
+          <div id="spectrum-dock-placeholder" class="spectrum-dock-placeholder" hidden>
+            <p>Spectrum plot is open in its own window. Zoom controls stay here.</p>
+            <button type="button" class="btn-ghost btn-tiny" id="spectrum-dock-btn" data-spectrum-action="dock">Bring back</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="spectrum-window" class="spectrum-window" hidden>
+        <div class="spectrum-window-chrome" id="spectrum-window-chrome">
+          <span class="spectrum-window-title">Spectrum Context</span>
+          <div class="spectrum-window-actions">
+            <div class="spectrum-zoom-controls" role="group" aria-label="Spectrum zoom in pop-out">
+              <button type="button" class="zoom-btn zoom-btn-lg" data-spectrum-action="zoom-out" title="Zoom out">
+                <span aria-hidden="true">−</span><span class="zoom-btn-label">Out</span>
+              </button>
+              <button type="button" class="zoom-btn zoom-btn-lg" data-spectrum-action="zoom-in" title="Zoom in">
+                <span aria-hidden="true">+</span><span class="zoom-btn-label">In</span>
+              </button>
+              <button type="button" class="zoom-btn zoom-reset" data-spectrum-action="zoom-reset" title="Reset zoom">Reset</button>
+            </div>
+            <button type="button" class="zoom-btn zoom-reset" id="spectrum-window-close" data-spectrum-action="close" title="Close window">Close</button>
+          </div>
+        </div>
+        <div id="spectrum-window-body" class="spectrum-window-body"></div>
+      </div>
+
+      <section class="results-panel" aria-live="polite">
+        <div class="results-header">
+          <h2 id="results-title">Suggestions</h2>
+          <p id="results-subtitle">Search a frequency, low–high range, or model to get started.</p>
+        </div>
+        <div id="license-conflict-banner" class="license-conflict-banner" hidden></div>
+        <div id="manufacturer-summary" class="manufacturer-summary" hidden></div>
+        <div id="model-detail" class="model-detail" hidden></div>
+        <div id="results" class="results-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Seed catalog for coordination planning across wireless mics and two-way radios
+        (low VHF ≈30 MHz through 5 GHz), plus city/state license avoid lists.
+        Location data is representative seed data — verify against FCC ULS before deployment.
+      </p>
+    </footer>
+
+    <script src="data/models.js"></script>
+    <script src="data/licenses.js"></script>
+    <script src="data/national-allocations.js"></script>
+    <script src="data/licensed-transmit.js"></script>
+    <script src="data/zip-centroids.js"></script>
+    <script src="data/scans.js"></script>
+    <script src="app.js?v=spectrum3"></script>
+  </body>
+</html>

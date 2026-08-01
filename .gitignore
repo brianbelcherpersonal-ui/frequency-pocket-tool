@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+/tmp/
+Frequency-Pocket-Tool.zip
+_test_boot.html
+.cursor/

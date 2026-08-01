@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frequency Pocket Tool — Enter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=slate1" />
+  </head>
+  <body class="entry-body">
+    <div class="noise" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="entry-scanline" aria-hidden="true"></div>
+
+    <main class="entry-shell">
+      <section class="entry-hero" aria-label="Welcome">
+        <p class="brand entry-brand">Frequency Pocket Tool</p>
+        <p class="entry-lead">
+          A pocket tool for wireless mics, IEMs, and two-way radios — from a single frequency to a full low–high window.
+        </p>
+      </section>
+
+      <section class="entry-panel" aria-label="Sign in">
+        <h1 class="entry-title">Before you start</h1>
+        <p class="entry-subtitle">Tell us who you are, then jump straight into the workflow you need.</p>
+
+        <form id="entry-form" class="entry-form" novalidate>
+          <div class="entry-name-row">
+            <label class="field">
+              <span class="field-label">First name</span>
+              <input id="first-name" name="firstName" type="text" autocomplete="given-name" required placeholder="Alex" />
+            </label>
+            <label class="field">
+              <span class="field-label">Last name</span>
+              <input id="last-name" name="lastName" type="text" autocomplete="family-name" required placeholder="Rivera" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">Email</span>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder="alex@company.com"
+              inputmode="email"
+            />
+          </label>
+
+          <fieldset class="intent-fieldset">
+            <legend class="field-label">What would you like to do first?</legend>
+            <div class="intent-grid" role="radiogroup" aria-label="Starting workflow">
+              <label class="intent-card">
+                <input type="radio" name="intent" value="frequency" required checked />
+                <span class="intent-copy">
+                  <strong>Search by frequency</strong>
+                  <em>Find models that cover one center frequency</em>
+                </span>
+              </label>
+              <label class="intent-card">
+                <input type="radio" name="intent" value="range" />
+                <span class="intent-copy">
+                  <strong>Search a low–high range</strong>
+                  <em>Suggest manufacturers for a marked window</em>
+                </span>
+              </label>
+              <label class="intent-card">
+                <input type="radio" name="intent" value="location" />
+                <span class="intent-copy">
+                  <strong>Check city / ZIP licenses</strong>
+                  <em>Avoid frequencies within a chosen mile radius of a ZIP or city</em>
+                </span>
+              </label>
+              <label class="intent-card">
+                <input type="radio" name="intent" value="model" />
+                <span class="intent-copy">
+                  <strong>Look up a model / band</strong>
+                  <em>Manufacturer → model → band nomenclature</em>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <p id="entry-error" class="entry-error" hidden></p>
+
+          <button type="submit" class="btn-primary entry-submit">Continue to app</button>
+        </form>
+      </section>
+    </main>
+
+    <script src="entry.js"></script>
+  </body>
+</html>

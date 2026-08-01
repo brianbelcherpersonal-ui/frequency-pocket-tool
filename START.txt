@@ -1,0 +1,14 @@
+Frequency Pocket Tool — how to run
+
+Option A (easiest on Mac)
+1. Double-click start.command
+2. Your browser opens to http://127.0.0.1:5173/
+
+Option B (Terminal)
+  cd /path/to/Frequency-Pocket-Tool
+  ruby -run -ehttpd . -p5173 -b 127.0.0.1
+  Then open http://127.0.0.1:5173/
+
+Do not open index.html via File → Open (file://). Use the local server so all scripts load correctly.
+
+Enter a name and email on the start page, then continue into the app.
